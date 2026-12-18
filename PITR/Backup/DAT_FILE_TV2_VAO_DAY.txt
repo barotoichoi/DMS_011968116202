@@ -1,0 +1,4 @@
+Chép đúng một file .backup của TV2 vào thư mục này.
+Tên trong README của nhóm là uni_full_20261218.backup. Nếu tên khác, giữ nguyên vẫn được.
+Quay lại thư mục bên ngoài và nhấp đúp CHAY_NHANH.cmd.
+Không đặt file mô phỏng chung với file thật.
