@@ -12,7 +12,7 @@ static class Report
             .ToOffset(TimeSpan.FromHours(7)).ToString("dd/MM/yyyy HH:mm:ss.ffffff");
         string Row(string name,Func<Snapshot,long> value) => $"<tr><th>{name}</th>" +
             string.Concat(s.Select(p=>$"<td>{N(value(p))}</td>"))+"</tr>";
-        string[] labels=["A · File TV2","B · Mốc cần giữ","C · Sau sự cố","D · Đã khôi phục"];
+        string[] labels=["A · Dữ liệu ban đầu","B · Mốc cần giữ","C · Sau sự cố","D · Đã khôi phục"];
         var emails = string.Concat(s.Select((p,i)=>$"<div><b>{labels[i]}</b><br>{H(p.Email)}</div>"));
         var summary = ok
             ? $"Sau khi nhập dữ liệu vào một cụm PostgreSQL riêng, nhóm đã tạo và kiểm tra bản sao lưu vật lý. Nhóm cập nhật đúng email của sinh viên có mã số 1 (mốc B), sau đó cố ý ghi đè bằng email sai (mốc C). PostgreSQL dùng bản sao lưu và nhật ký giao dịch (WAL) để phục hồi dữ liệu về thời điểm {Local(target)} (giờ Việt Nam), ngay trước khi xảy ra lỗi. Bản phục hồi (mốc D) có email đúng, còn bản nguồn vẫn giữ email sai. Mã băm của bảng students, số dòng của từng bảng trong 5 bảng và kết quả kiểm tra tính toàn vẹn ở mốc D đều khớp với mốc B."
