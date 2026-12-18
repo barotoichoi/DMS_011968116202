@@ -15,12 +15,12 @@ static class Report
         string[] labels=["A · File TV2","B · Mốc cần giữ","C · Sau sự cố","D · Đã khôi phục"];
         var emails = string.Concat(s.Select((p,i)=>$"<div><b>{labels[i]}</b><br>{H(p.Email)}</div>"));
         var summary = ok
-            ? $"After importing the logical dump into a separate cluster, we created and verified a physical base backup. We committed a valid email update for student 1 and later committed an incorrect update. Recovery to {target} restored the valid email. The student table digest, row counts for five tables and integrity checks matched the target state. The source retained the incorrect email."
-            : "Validation failed. Review the source and recovery logs before reporting this run.";
+            ? $"Sau khi nhập dữ liệu vào một cụm PostgreSQL riêng, nhóm đã tạo và kiểm tra bản sao lưu vật lý. Nhóm cập nhật đúng email của sinh viên có mã số 1 (mốc B), sau đó cố ý ghi đè bằng email sai (mốc C). PostgreSQL dùng bản sao lưu và nhật ký giao dịch (WAL) để phục hồi dữ liệu về thời điểm {Local(target)} (giờ Việt Nam), ngay trước khi xảy ra lỗi. Bản phục hồi (mốc D) có email đúng, còn bản nguồn vẫn giữ email sai. Mã băm của bảng students, số dòng của từng bảng trong 5 bảng và kết quả kiểm tra tính toàn vẹn ở mốc D đều khớp với mốc B."
+            : "Kết quả kiểm tra chưa đạt. Hãy xem nhật ký của cụm nguồn và cụm phục hồi trước khi đưa kết quả này vào báo cáo.";
         var sample = file.StartsWith("MO_PHONG_") ? "<aside><b>DỮ LIỆU MÔ PHỎNG</b> · Kết quả kiểm thử bằng file tự tạo, chưa sử dụng bản sao lưu thật của nhóm.</aside>" : "";
         File.WriteAllText(Path.Combine(root,"bao-cao.html"),$$"""
         <!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-        <title>TV4 · PITR · {{H(file)}}</title>
+        <title>PITR · {{H(file)}}</title>
         <style>
         *{box-sizing:border-box}body{margin:0;background:#edf2f5;color:#17364a;font:16px/1.5 "Segoe UI",Arial,sans-serif}
         main{max-width:1040px;margin:24px auto;background:white;padding:32px;border-radius:16px}
@@ -34,7 +34,7 @@ static class Report
         @media(max-width:750px){main{padding:12px}section{grid-template-columns:1fr 1fr}table{font-size:12px}td,th{padding:4px 2px} }
         @media print{main{margin:0;padding:0}body{font-size:10pt;background:white}h2{margin:12px 0 6px;font-size:13pt}th,td{padding:3px}section div{font-size:10pt}footer{display:none} }
         </style>
-        <main><header><em>{{(ok?"PASS":"FAIL")}}</em><small>THÀNH VIÊN 4 &nbsp; / &nbsp; {{H(version)}} &nbsp; / &nbsp; C# .NET 10</small>
+        <main><header><em>{{(ok?"PASS":"FAIL")}}</em><small>{{H(version)}} &nbsp; / &nbsp; C# .NET 10</small>
         <h1>Phục hồi email sinh viên theo thời điểm</h1>
         Tệp đầu vào <b>{{H(file)}}</b> · {{N(bytes)}} byte · pg_restore {{N(importMs)}} ms</header>
         {{sample}}
@@ -51,7 +51,7 @@ static class Report
         <p>{{(s[0].MatchesReadme?"Số liệu đầu vào khớp README của TV2.":"Lưu ý số liệu đầu vào khác README của TV2.")}}</p>
         <p>Dấu kiểm tra toàn bảng students tại B và D <b>{{(s[1].Digest==s[3].Digest?"trùng khớp":"khác nhau")}}</b> · <code>{{H(s[3].Digest)}}</code></p>
         <p>Base backup {{N(baseSize)}} byte · Tạo và xác minh {{N(baseMs)}} ms · WAL <code>{{H(segment)}}</code></p>
-        <aside lang="en"><b>Point-in-time recovery test</b><p>{{summary}}</p></aside>
+        <aside lang="vi"><b>Kiểm thử phục hồi dữ liệu theo thời điểm (PITR)</b><p>{{summary}}</p></aside>
         <small>SHA-256 của tệp đầu vào &nbsp; <code>{{hash}}</code></small>
         <footer><a href="minh-chung.txt">Console</a> · <a href="recovery.conf.txt">Cấu hình</a> · <a href="source.log">Log nguồn</a> · <a href="restored.log">Log phục hồi</a></footer>
         </main></html>
