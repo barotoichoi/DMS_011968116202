@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV4 · Nhận file TV2 và chạy PITR trên PostgreSQL 19</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f1f5f7;color:#172f43;font:16px/1.6 "Segoe UI",Arial,sans-serif}main{max-width:980px;margin:auto;padding:26px 18px 60px}header,section{padding:26px 34px;border-radius:16px;margin-bottom:18px;background:white;border:1px solid #dce5ea}header{background:#10364a;color:white;border:0;padding:32px 34px}header p{color:#e3f0f3;max-width:740px}header b{font-size:13px;letter-spacing:1.7px;color:#86e7c5}h1,h2,h3{line-height:1.25;letter-spacing:-.4px}h1{margin:.3em 0;font-size:clamp(26px,5vw,38px)}h2{font-size:24px;margin:0 0 14px}h3{font-size:18px;margin:20px 0 6px}p{margin:8px 0}ol,ul{padding-left:24px;margin:8px 0}li{margin-bottom:7px}a{color:#006c70;text-underline-offset:3px}nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 0}nav a{color:white;background:#234e61;display:inline-block;text-decoration:none;font-weight:600;padding:6px 13px;border-radius:7px;font-size:14px}nav a:hover{background:#10746f}code,kbd{font: 0.93em/1.5 Consolas,monospace;color:#0e4857;background:#edf3f6;overflow-wrap:anywhere;border-radius:4px;padding:2px 4px}kbd{border:1px solid #cfdae2}aside{background:#fff5dd;padding:12px 16px;border-left:4px solid #d48d22;color:#654216;margin-top:15px}.good{background:#e8f8f0;color:#085640;border-color:#148665}.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px 0 8px}.flow div{background:#eef4f8;padding:12px;color:#174764;border-radius:10px}.flow strong{display:block;font-size:25px}.flow .ok{background:#dff5ed;color:#075f50}.flow .bad{background:#fceae6;color:#983e31}table{border-collapse:collapse;width:100%;text-align:left;margin:14px 0;font-size:15px}td,th{border-bottom:1px solid #dde7ea;padding:10px;vertical-align:top}th{background:#eff4f6;color:#194760}td:first-child{font-weight:600}tr,aside{break-inside:avoid}pre{border-radius:8px;white-space:pre-wrap;background:#10364a;color:#eefaff;padding:16px;font:15px/1.55 Consolas,monospace}small,footer{color:#4e6878}footer{padding:0 15px;font-size:14px}section{scroll-margin-top:12px}
+@media(max-width:660px){main{padding:10px}section,header{padding:18px}.flow{grid-template-columns:repeat(2,1fr)}td,th{padding:6px;overflow-wrap:anywhere}table{font-size:14px}body{font-size:15px}}
+@media print{body{font-size:10pt;background:white}main{padding:0}nav{display:none}header,section{border:none;padding:8px 0;margin:0}header,header b,header p,pre{background:white;color:#163747}h2,h3{break-after:avoid}table{font-size:9pt}td,th{padding:4px}.flow strong{font-size:16px}a{color:inherit}pre{border:1px solid #ccc}}
+</style></head>
+<body><main>
+<header><b>THÀNH VIÊN 4 &nbsp; / &nbsp; POSTGRESQL 19 &nbsp; / &nbsp; .NET 10</b>
+<h1>Từ file backup của TV2 đến bài demo PITR</h1>
+<p>Chạy thử trên máy Windows bằng hai cụm PostgreSQL riêng. Không cần đổi mật khẩu, cổng hoặc cấu hình của dịch vụ PostgreSQL đã có trên máy.</p>
+<nav><a href="#run">Cách chạy</a><a href="#demo">7 bước</a><a href="#proof">Minh chứng</a><a href="#help">Khi gặp lỗi</a></nav></header>
+<section id="run"><h2>1 · Khi nhận file của nhóm</h2>
+<ol><li>Trong thư mục dự án của nhóm, mở PITR. Dùng PITR/Backup để đặt dữ liệu, giữ nguyên thư mục Backup của TV2 ở ngoài. Chọn thư mục có quyền ghi, đường dẫn ngắn, chẳng hạn <code>D:\TV4</code>. Nếu dùng bản đã giải nén, mở thư mục có <code>TV4.csproj</code>.</li>
+<li>Chép <strong>đúng một</strong> file <code>.backup</code> của TV2 vào thư mục <b>Backup</b>. Có thể giữ nguyên tên file, kể cả khi ngày tháng khác. Nếu nhận file ZIP, giải nén trước.</li>
+<li>Nhấp đúp <b>CHAY_NHANH.cmd</b>. Chờ hết 7 bước. Khi thấy PASS, mở <code>KetQua</code> → thư mục mới nhất → <b>bao-cao.html</b>.</li></ol>
+<pre>PITR
+├── Backup
+│   └── uni_full_20261218.backup    ← chép vào đây
+├── CHAY_NHANH.cmd                 ← nhấp đúp
+├── CHAY_TUNG_BUOC.cmd
+└── TV4.csproj</pre>
+<p>Chỉ dùng file do nhóm cung cấp và tin cậy. Chương trình đọc file, tạo bản sao tạm để nhập dữ liệu rồi tự dừng các cụm khi chạy xong. File gốc vẫn ở thư mục Backup. Giữ cửa sổ Console mở đến khi hoàn thành.</p>
+</section>
+<section id="demo"><h2>2 · Bảy bước thuyết trình</h2>
+<p>Với file thật, chạy <b>CHAY_TUNG_BUOC.cmd</b> rồi nhấn Enter để chuyển bước.</p>
+<div class="flow"><div>A · TV2<strong>Ban đầu</strong>Email từ file gốc</div><div class="ok">B · Hợp lệ<strong>Giữ lại</strong>tv4ok@example.com</div><div class="bad">C · Sự cố<strong>Ghi sai</strong>tv4err@example.com</div><div class="ok">D · PITR<strong>Về B</strong>tv4ok@example.com</div></div>
+<table><tr><th>Bước</th><th>Điều diễn ra</th></tr>
+<tr><td>1</td><td>Đọc danh mục archive bằng pg_restore. Nạp 5 bảng của uni vào CSDL <code>uni_tv4</code> trên cụm tạm đã bật lưu WAL. Kiểm tra thông tin của student_id = 1 và các quan hệ.</td></tr>
+<tr><td>2</td><td>Tạo bản sao lưu vật lý mới bằng <b>pg_basebackup</b>, kiểm tra bằng <b>pg_verifybackup</b>. File do TV2 gửi là bản sao lưu logic dùng để nạp dữ liệu ban đầu.</td></tr>
+<tr><td>3</td><td>Ghi email đúng và COMMIT, sau đó lưu <code>recovery_target_time</code> theo đồng hồ máy chủ UTC.</td></tr>
+<tr><td>4</td><td>Ghi đè email sai rồi COMMIT trên cụm nguồn tạm. Số sinh viên vẫn giữ nguyên, vì vậy chỉ đếm dòng sẽ không phát hiện được lỗi.</td></tr>
+<tr><td>5</td><td>Gọi <code>pg_switch_wal()</code>, đợi PostgreSQL lưu xong đoạn WAL chứa giao dịch sai.</td></tr>
+<tr><td>6</td><td>Sao chép base backup sang cụm khác, thiết lập <code>restore_command</code>, <code>recovery_target_time</code> và tệp <code>recovery.signal</code>. PostgreSQL phát lại WAL tới mốc B.</td></tr>
+<tr><td>7</td><td>Đọc lại hai cụm. Đích phải khớp B, nguồn vẫn ở C. So sánh email, dấu kiểm tra dữ liệu bảng students, số dòng 5 bảng, số lượt chưa có điểm và tham chiếu lỗi.</td></tr></table>
+<aside>Bài demo tạo lịch sử WAL mới trên máy bạn sau khi nhận dữ liệu. File .backup của TV2 không thể phục hồi các giao dịch trên máy TV2 xảy ra sau lúc tạo file.</aside>
+<h3>Mở pgAdmin 4 nếu muốn xem hai kết quả</h3>
+<p>Ở cuối bước 7 của chế độ từng bước, gõ <b>P</b> rồi Enter. Dùng <b>Register → Server</b> hai lần với host <code>127.0.0.1</code>, cổng nguồn và đích do Console hiển thị, Maintenance database <code>uni_tv4</code>, Username <code>tv4_import</code> và mật khẩu tạm. Không lưu hay chụp mật khẩu. Chạy file chỉ đọc <code>Sql/04_XemTrongPgAdmin.sql</code> trên cả hai kết nối, chụp kết quả rồi ngắt kết nối và nhấn Enter trong Console để dừng hai cụm.</p></section>
+<section id="proof"><h2>3 · Lấy minh chứng đúng lượt chạy</h2>
+<p>Trong <b>KetQua</b>, chọn thư mục mới nhất trùng đường dẫn cuối Console. Giữ các file cùng nhau để liên kết trong báo cáo hoạt động.</p>
+<ul><li><b>bao-cao.html</b> có 4 trạng thái, giờ Việt Nam và UTC, bảng số liệu và phần tóm tắt tiếng Anh. Nhấn Ctrl + P để lưu PDF.</li>
+<li><b>minh-chung.txt</b> có tên, kích thước và SHA-256 của file, thời gian chạy và kết quả đối chiếu.</li>
+<li><b>restored.log</b> ghi lại mốc phục hồi. Tìm các dòng <code>starting point-in-time recovery</code>, <code>recovery stopping before commit</code> và <code>archive recovery complete</code>.</li>
+<li><b>source.log</b> và <b>recovery.conf.txt</b> ghi hoạt động nguồn và cấu hình phục hồi.</li></ul>
+<p>README của TV2 ghi 5 khoa, 200 môn, 49.000 sinh viên, 490.000 lượt đăng ký, 460.795 điểm, 29.205 lượt chờ điểm. Nếu số liệu thay đổi, chương trình báo khác README và dùng dữ liệu thực tế của file làm mốc. PASS xác nhận kịch bản PITR và các phép so sánh trên, không xác nhận từng trường của cả 5 bảng.</p>
+<p>Trước khi đẩy code lên GitHub, kiểm tra lại file được chọn. Đã có <code>.gitignore</code> cho các file .backup, KetQua, bin và obj.</p></section>
+<section id="help"><h2>4 · Khi gặp lỗi</h2>
+<table><tr><th>Dấu hiệu</th><th>Cách xử lý</th></tr>
+<tr><td>Không có hoặc nhiều file</td><td>Để duy nhất một file .backup trực tiếp trong Backup. File nằm trong thư mục con sẽ không được chọn.</td></tr>
+<tr><td>Thiếu bảng, cột hoặc sinh viên 1</td><td>Yêu cầu bản Custom đầy đủ của uni. Cần schema public có 5 bảng đúng như README, cột students.student_id và students.email cùng khóa liên kết. Gửi lại thông báo đầu tiên nếu nhóm đã thay đổi cấu trúc.</td></tr>
+<tr><td>Không tìm thấy PostgreSQL</td><td>Kiểm tra bộ Server và Command Line Tools 19. Nếu cài nơi khác, chạy <code>dotnet run -- --bin "D:\PostgreSQL\19\bin"</code> với đường dẫn tương ứng.</td></tr>
+<tr><td>Lỗi dotnet hoặc NuGet</td><td>Cần .NET 10 SDK. Khi máy chưa có gói Npgsql 11.0.0, cần mạng để chạy <code>dotnet restore</code> lần đầu. Mở TV4.csproj bằng Visual Studio để xem code.</td></tr>
+<tr><td>pg_ctl, import hoặc WAL thất bại</td><td>Kiểm tra quyền ghi, dung lượng trống và đường dẫn ngắn, không dấu. Đọc <code>error.txt</code> trong KetQua và log liên quan. Không sửa data hoặc dừng dịch vụ PostgreSQL của máy.</td></tr></table>
+<p>Mặc định chỉ báo cáo và log được giữ lại sau khi chạy. Nếu cần lưu cả thư mục base backup và WAL để kiểm tra sau, chạy <code>dotnet run -- --keep</code>. Không chia sẻ thư mục temp vì nó chứa dữ liệu và thông tin xác thực của cụm.</p></section>
+<footer><a href="https://github.com/barotoichoi/DMS_011968116202/tree/main/Backup">README của TV2</a> · <a href="https://www.postgresql.org/docs/19/continuous-archiving.html">PostgreSQL 19 PITR</a></footer>
+</main></body></html>
