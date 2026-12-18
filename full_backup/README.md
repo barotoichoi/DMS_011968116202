@@ -2,55 +2,55 @@
 
 ## 1. Overview
 
-This section is responsible for implementing and testing the PostgreSQL Full Backup procedure.
-
-The Full Backup is performed at a defined milestone before executing data-changing transactions.
+This document describes the Full Backup and Data Integrity Verification tasks completed by Member 2 for the PostgreSQL Database Backup and Recovery project.
 
 The main objectives are:
 
-- Create a complete database backup.
-- Record backup execution time and file size.
-- Verify that the backup archive is readable.
-- Restore the database from the backup.
-- Simulate a data-changing transaction.
-- Recover the database to its previous state.
-- Verify data integrity after recovery.
+- Perform a Full Backup of the `uni` database before data-changing transactions.
+- Record the backup execution time and backup file size.
+- Verify that the backup archive is valid and readable.
+- Restore the backup into a separate test database.
+- Simulate a data-changing transaction and recover the original data from the backup.
+- Verify the restored database by checking row counts and data relationships.
 
-**Important:** The original database must remain unchanged during the recovery experiments. All testing operations are performed on separate test databases.
-
----
+**Important:** All backup and recovery experiments described in this document were performed using separate test databases where appropriate. The original `uni` database was not modified during the milestone recovery experiment.
 
 ## 2. System Environment
 
 | Item | Configuration |
 |---|---|
-| DBMS | PostgreSQL 19 |
 | Operating System | Windows 11 |
-| Host | localhost |
-| Port | 5432 |
-| PostgreSQL user | postgres |
-| Original database | uni |
-| First restore database | uni_restore_test |
-| Milestone test database | uni_milestone_test |
-| Backup format | Custom |
-| Backup directory | C:\DB_Backup |
-| Backup filename | uni_full_20261218.backup |
+| DBMS | PostgreSQL 19 |
+| Database | `uni` |
+| Database Host | `localhost` |
+| Port | `5432` |
+| PostgreSQL User | `postgres` |
+| Backup Format | Custom (`-F c`) |
+| Backup Compression | gzip |
+| Backup Tool | `pg_dump` |
+| Restore Tool | `pg_restore` |
 
-PostgreSQL executable directory:
+### PostgreSQL Installation Path
 
 ```text
 C:\Program Files\PostgreSQL\19\bin\
 ```
 
----
+### Backup Location
 
-## 3. Database Initial State
+```text
+C:\DB_Backup\uni_full_20261218.backup
+```
 
-Before creating the Full Backup, the original database was checked to establish its initial state.
+The backup file is stored locally and is not included in this GitHub folder because it is a database backup file. If another member needs to perform a restore, the actual `.backup` file must be shared separately.
 
-The database contains five main tables.
+## 3. Initial Database State
 
-| Table | Number of records |
+Before performing the Full Backup, the original database was checked to record its initial state.
+
+### Initial Row Counts
+
+| Table | Number of Rows |
 |---|---:|
 | departments | 5 |
 | courses | 200 |
@@ -59,35 +59,32 @@ The database contains five main tables.
 | grades | 460,795 |
 | **Total** | **1,000,000** |
 
-Additional information:
+Additional validation results:
 
 - Pending grades: 29,205
-- Invalid references: 0
+- Invalid references in the checked relationships: 0
+- Initial validation result: Passed
 
-This initial state is used as the reference for subsequent backup and recovery tests.
+The original student record used in the milestone experiment was:
 
----
+```text
+student_id = 1
+email = sv1@student.example
+```
 
-## 4. Full Backup Strategy
+These values represent the database state before the recovery experiment.
 
-### 4.1. Backup Milestone
+## 4. Full Backup Strategy and Execution
 
-The backup is performed at a defined milestone before data-changing transactions.
+### 4.1 Backup Strategy
 
-The procedure is:
+A milestone-based Full Backup strategy was used.
 
-1. Initialize the original database.
-2. Verify the initial database contents.
-3. Perform a Full Backup.
-4. Record backup time and file size.
-5. Verify the backup archive.
-6. Execute data-changing transactions in a separate test database.
-7. Restore the database from the Full Backup.
-8. Verify that the original state has been recovered.
+The Full Backup was performed before executing the data-changing transaction. This ensured that a backup of the original database state was available for the recovery experiment.
 
-This approach allows the team to demonstrate recovery to a known state before subsequent transactions.
+The backup was created using PostgreSQL's `pg_dump` utility in Custom format.
 
-### 4.2. Backup Command
+### 4.2 Backup Command
 
 Open PowerShell and execute:
 
@@ -114,77 +111,95 @@ Write-Host "Backup exit code: $dumpExitCode"
 Write-Host "Backup time: $($elapsed.TotalSeconds) seconds"
 ```
 
-Command explanation:
+If the backup directory does not exist, create it first:
+
+```powershell
+New-Item -ItemType Directory -Force -Path "C:\DB_Backup"
+```
+
+The command parameters are:
 
 | Parameter | Description |
 |---|---|
 | `-U postgres` | PostgreSQL username |
 | `-h localhost` | Database server address |
 | `-p 5432` | PostgreSQL port |
-| `-F c` | Custom backup format |
-| `-v` | Verbose output |
-| `-f` | Output backup file |
-| `uni` | Source database |
+| `-F c` | Create a Custom-format backup |
+| `-v` | Display detailed backup information |
+| `-f` | Specify the output backup file |
+| `uni` | Source database name |
 
-An exit code of `0` indicates successful execution.
+### 4.3 Recorded Backup Results
 
-### 4.3. Backup Performance Results
+The backup operation was executed successfully.
 
-Recorded experimental results:
-
-| Measurement | Result |
+| Measurement | Recorded Result |
 |---|---:|
-| First backup execution | 10.3304653 seconds |
-| Second backup execution | 4.630721 seconds |
-| Initial backup file size | 5,035,852 bytes |
-| Initial backup file size (approximately) | 4.80 MB |
+| First backup execution time | 10.3304653 seconds |
+| Second backup execution time | 4.630721 seconds |
+| Backup file size | 5,035,852 bytes |
+| Approximate file size | 4.80 MB |
 | Backup exit code | 0 |
 
-The execution time may vary between runs because of operating system and disk caching.
+**Note:** The two execution times were recorded from separate backup runs. Execution time may vary depending on system load, disk activity, and operating system cache.
 
-The two execution times are separate measurements and should not be treated as identical conditions.
-
----
+An exit code of `0` indicates that the backup command completed successfully.
 
 ## 5. Backup Archive Verification
 
-After creating the backup, verify that PostgreSQL can read its archive structure.
+After creating the backup, the archive was checked using `pg_restore -l`.
 
-Execute:
+### Verification Command
 
 ```powershell
 & "C:\Program Files\PostgreSQL\19\bin\pg_restore.exe" `
     -l "C:\DB_Backup\uni_full_20261218.backup"
 ```
 
-The archive listing should contain:
+### Verification Results
 
-- Database tables
-- Table data
-- Views
-- Primary keys
+The archive was successfully opened and its contents were listed.
+
+| Property | Result |
+|---|---|
+| Archive Format | CUSTOM |
+| Compression | gzip |
+| TOC Entries | 32 |
+| Archive Format Version | 1.16-0 |
+| Dumped by PostgreSQL | 19.0 |
+
+The archive contains database objects and data entries, including:
+
+- Five tables
+- Five table data entries
+- The `bang_diem` view
+- Constraints
 - Foreign keys
-- Unique constraints
 - Indexes
 
-The verification result showed:
+This confirms that the backup archive is readable and contains the expected database objects.
 
-- Archive format: CUSTOM
-- Compression: gzip
-- TOC entries: 32
-- PostgreSQL dump version: 19.0
-
-The archive listing command completed successfully.
-
-**Note:** `pg_restore -l` verifies that the archive catalog can be read. A successful actual restore is also required to demonstrate that the backup is usable.
-
----
+However, listing the archive alone does not prove that the database can be restored. A separate restore test is required.
 
 ## 6. Initial Restore Test
 
-A separate database named `uni_restore_test` was used for the first restore test.
+To verify that the backup can be used, it was restored into a separate database named `uni_restore_test`.
 
-Restore command:
+**Important:** The target database must exist before using the restore command below. It should also be empty to avoid conflicts with existing objects.
+
+### Step 1: Create the Test Database
+
+Run this command only if `uni_restore_test` does not already exist:
+
+```powershell
+& "C:\Program Files\PostgreSQL\19\bin\createdb.exe" `
+    -U postgres `
+    -h localhost `
+    -p 5432 `
+    uni_restore_test
+```
+
+### Step 2: Restore the Backup
 
 ```powershell
 $restorePath = "C:\DB_Backup\uni_full_20261218.backup"
@@ -205,151 +220,28 @@ Write-Host "Restore exit code: $restoreExitCode"
 Write-Host "Restore time: $($restoreTime.TotalSeconds) seconds"
 ```
 
-Recorded results:
+### Step 3: Recorded Restore Results
 
 | Measurement | Result |
 |---|---:|
 | Restore exit code | 0 |
-| Restore time | 6.934736 seconds |
+| Restore execution time | 6.934736 seconds |
 
-The tables, data, views, constraints, foreign keys, and indexes were successfully restored.
+The restore operation completed successfully.
 
-### 6.1. Verify Restored Record Counts
-
-Execute:
-
-```powershell
-& "C:\Program Files\PostgreSQL\19\bin\psql.exe" `
-    -U postgres `
-    -h localhost `
-    -p 5432 `
-    -d uni_restore_test `
-    -c "SELECT 'departments' AS table_name, COUNT(*) AS total FROM departments UNION ALL SELECT 'students', COUNT(*) FROM students UNION ALL SELECT 'courses', COUNT(*) FROM courses UNION ALL SELECT 'enrollments', COUNT(*) FROM enrollments UNION ALL SELECT 'grades', COUNT(*) FROM grades;"
-```
-
-Expected results:
-
-| Table | Expected records |
-|---|---:|
-| departments | 5 |
-| students | 49,000 |
-| courses | 200 |
-| enrollments | 490,000 |
-| grades | 460,795 |
-
----
+The restored database can then be checked using pgAdmin or `psql`.
 
 ## 7. Milestone Recovery Experiment
 
-A second test database named `uni_milestone_test` was used to demonstrate recovery after a data-changing transaction.
+This experiment demonstrates how the Full Backup can be used to recover the database after a data-changing transaction.
 
-### 7.1. Create the Test Database
+### 7.1 Prepare a Separate Recovery Test Database
 
-```powershell
-& "C:\Program Files\PostgreSQL\19\bin\createdb.exe" `
-    -U postgres `
-    -h localhost `
-    -p 5432 `
-    uni_milestone_test
-```
+A separate database named `uni_milestone_test` was created for this experiment.
 
-### 7.2. Restore the Full Backup
+The Full Backup was restored into this database before executing the test transaction.
 
-```powershell
-$restorePath = "C:\DB_Backup\uni_full_20261218.backup"
-
-$restoreTime = Measure-Command {
-    & "C:\Program Files\PostgreSQL\19\bin\pg_restore.exe" `
-        -U postgres `
-        -h localhost `
-        -p 5432 `
-        -d uni_milestone_test `
-        -v `
-        $restorePath
-
-    $restoreExitCode = $LASTEXITCODE
-}
-
-Write-Host "Restore exit code: $restoreExitCode"
-Write-Host "Restore time: $($restoreTime.TotalSeconds) seconds"
-```
-
-The first milestone restore completed successfully.
-
-Recorded result:
-
-- Restore exit code: 0
-- Restore time: 6.2888414 seconds
-
-### 7.3. Verify the Original Email
-
-Before performing the UPDATE, the original email was checked.
-
-```sql
-SELECT student_id, email
-FROM students
-WHERE student_id = 1;
-```
-
-Original result:
-
-```text
-student_id | email
------------+---------------------
-1          | sv1@student.example
-```
-
-### 7.4. Simulate a Data-Changing Transaction
-
-Execute the following UPDATE in `uni_milestone_test`:
-
-```sql
-UPDATE students
-SET email = 'milestone_test@example.com'
-WHERE student_id = 1;
-```
-
-Expected result:
-
-```text
-UPDATE 1
-```
-
-Verify the changed data:
-
-```sql
-SELECT student_id, email
-FROM students
-WHERE student_id = 1;
-```
-
-Expected result:
-
-```text
-student_id | email
------------+-----------------------------
-1          | milestone_test@example.com
-```
-
-The test database now contains a change made after the backup milestone.
-
-### 7.5. Recover the Database
-
-To simulate recovery, recreate the test database.
-
-**Warning:** The following command deletes the test database and all its contents. Never execute it against the original database `uni`.
-
-Delete the test database:
-
-```powershell
-& "C:\Program Files\PostgreSQL\19\bin\dropdb.exe" `
-    -U postgres `
-    -h localhost `
-    -p 5432 `
-    uni_milestone_test
-```
-
-Create it again:
+If the database does not exist, create it first:
 
 ```powershell
 & "C:\Program Files\PostgreSQL\19\bin\createdb.exe" `
@@ -359,7 +251,7 @@ Create it again:
     uni_milestone_test
 ```
 
-Restore the original Full Backup:
+Restore the backup:
 
 ```powershell
 & "C:\Program Files\PostgreSQL\19\bin\pg_restore.exe" `
@@ -371,9 +263,81 @@ Restore the original Full Backup:
     "C:\DB_Backup\uni_full_20261218.backup"
 ```
 
-The recovery operation completed successfully with exit code `0`.
+The restore completed successfully.
 
-### 7.6. Verify Recovered Data
+Recorded restore time: 6.2888414 seconds.
+
+### 7.2 Simulate a Data-Changing Transaction
+
+The following SQL statement was executed in `uni_milestone_test`:
+
+```sql
+UPDATE students
+SET email = 'milestone_test@example.com'
+WHERE student_id = 1;
+```
+
+The result was:
+
+```text
+UPDATE 1
+```
+
+The record was checked after the update:
+
+```sql
+SELECT student_id, email
+FROM students
+WHERE student_id = 1;
+```
+
+The email had changed to:
+
+```text
+milestone_test@example.com
+```
+
+This confirmed that the test transaction had modified the data.
+
+### 7.3 Recover the Original Data
+
+To simulate recovery, the test database was recreated and the original Full Backup was restored again.
+
+**Warning:** The following operation deletes the existing `uni_milestone_test` database. Do not execute it against the original `uni` database.
+
+First, connect to another database such as `postgres` and remove the test database:
+
+```powershell
+& "C:\Program Files\PostgreSQL\19\bin\dropdb.exe" `
+    -U postgres `
+    -h localhost `
+    -p 5432 `
+    uni_milestone_test
+```
+
+Create the empty test database again:
+
+```powershell
+& "C:\Program Files\PostgreSQL\19\bin\createdb.exe" `
+    -U postgres `
+    -h localhost `
+    -p 5432 `
+    uni_milestone_test
+```
+
+Restore the original backup:
+
+```powershell
+& "C:\Program Files\PostgreSQL\19\bin\pg_restore.exe" `
+    -U postgres `
+    -h localhost `
+    -p 5432 `
+    -d uni_milestone_test `
+    -v `
+    "C:\DB_Backup\uni_full_20261218.backup"
+```
+
+### 7.4 Verify the Recovered Record
 
 Execute:
 
@@ -383,151 +347,204 @@ FROM students
 WHERE student_id = 1;
 ```
 
-Recovered result:
+The recovered result was:
 
 ```text
-student_id | email
------------+---------------------
-1          | sv1@student.example
+student_id = 1
+email = sv1@student.example
 ```
 
-The email returned to its original value.
+The original email was restored successfully.
 
-This confirms that the Full Backup can recover the database to the state captured before the UPDATE transaction.
-
----
+This demonstrates that the Full Backup can recover the database state captured before the data-changing transaction.
 
 ## 8. Data Integrity Verification After Recovery
 
-After recovery, the record counts were checked again.
+After restoring the backup, the database was checked to ensure that the recovered data matched the original database state.
 
-### 8.1. Verify Table Record Counts
+### 8.1 Verify Table Row Counts
 
-Execute:
+Execute the following SQL statements in the restored database:
 
 ```sql
-SELECT
-    (SELECT COUNT(*) FROM departments) AS departments,
-    (SELECT COUNT(*) FROM courses) AS courses,
-    (SELECT COUNT(*) FROM students) AS students,
-    (SELECT COUNT(*) FROM enrollments) AS enrollments,
-    (SELECT COUNT(*) FROM grades) AS grades,
-    (SELECT COUNT(*)
-        FROM enrollments e
-        WHERE NOT EXISTS (
-            SELECT 1
-            FROM grades g
-            WHERE g.enrollment_id = e.enrollment_id
-        )
-    ) AS pending_grades;
+SELECT COUNT(*) AS departments_count FROM departments;
+
+SELECT COUNT(*) AS courses_count FROM courses;
+
+SELECT COUNT(*) AS students_count FROM students;
+
+SELECT COUNT(*) AS enrollments_count FROM enrollments;
+
+SELECT COUNT(*) AS grades_count FROM grades;
 ```
 
-Actual results:
+Expected results:
 
-| Metric | Result |
+| Table | Expected Rows |
 |---|---:|
 | departments | 5 |
 | courses | 200 |
 | students | 49,000 |
 | enrollments | 490,000 |
 | grades | 460,795 |
-| pending_grades | 29,205 |
 
-Total records: 1,000,000.
+### 8.2 Verify Pending Grades
 
-### 8.2. Verify Invalid References
+The following query counts enrollments that do not have an associated grade:
 
-Execute:
+```sql
+SELECT COUNT(*) AS pending_grades
+FROM enrollments e
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM grades g
+    WHERE g.enrollment_id = e.enrollment_id
+);
+```
+
+Expected result:
+
+```text
+pending_grades = 29205
+```
+
+### 8.3 Verify Invalid References
+
+The following query checks the selected relationships in the database:
 
 ```sql
 SELECT
-    (SELECT COUNT(*)
-     FROM courses c
-     LEFT JOIN departments d
-       ON c.department_id = d.department_id
-     WHERE d.department_id IS NULL)
-    +
-    (SELECT COUNT(*)
-     FROM students s
-     LEFT JOIN departments d
-       ON s.department_id = d.department_id
-     WHERE d.department_id IS NULL)
-    +
-    (SELECT COUNT(*)
-     FROM enrollments e
-     LEFT JOIN students s
-       ON e.student_id = s.student_id
-     WHERE s.student_id IS NULL)
-    +
-    (SELECT COUNT(*)
-     FROM enrollments e
-     LEFT JOIN courses c
-       ON e.course_id = c.course_id
-     WHERE c.course_id IS NULL)
-    +
-    (SELECT COUNT(*)
-     FROM grades g
-     LEFT JOIN enrollments e
-       ON g.enrollment_id = e.enrollment_id
-     WHERE e.enrollment_id IS NULL)
-    AS invalid_references;
+    'courses -> departments' AS relationship,
+    COUNT(*) AS invalid_count
+FROM courses c
+LEFT JOIN departments d
+    ON c.department_id = d.department_id
+WHERE d.department_id IS NULL
+
+UNION ALL
+
+SELECT
+    'students -> departments',
+    COUNT(*)
+FROM students s
+LEFT JOIN departments d
+    ON s.department_id = d.department_id
+WHERE d.department_id IS NULL
+
+UNION ALL
+
+SELECT
+    'enrollments -> students',
+    COUNT(*)
+FROM enrollments e
+LEFT JOIN students s
+    ON e.student_id = s.student_id
+WHERE s.student_id IS NULL
+
+UNION ALL
+
+SELECT
+    'enrollments -> courses',
+    COUNT(*)
+FROM enrollments e
+LEFT JOIN courses c
+    ON e.course_id = c.course_id
+WHERE c.course_id IS NULL
+
+UNION ALL
+
+SELECT
+    'grades -> enrollments',
+    COUNT(*)
+FROM grades g
+LEFT JOIN enrollments e
+    ON g.enrollment_id = e.enrollment_id
+WHERE e.enrollment_id IS NULL;
 ```
 
-Actual result:
+Expected result: all checked relationships should have an `invalid_count` of `0`.
 
-```text
-invalid_references
-------------------
-0
-```
+### 8.4 Final Verification Results
 
-No invalid references were found in the checked relationships.
+| Check | Expected Result |
+|---|---|
+| departments | 5 rows |
+| courses | 200 rows |
+| students | 49,000 rows |
+| enrollments | 490,000 rows |
+| grades | 460,795 rows |
+| Pending grades | 29,205 |
+| Invalid references in checked relationships | 0 |
+| Recovered student email | `sv1@student.example` |
 
----
+The verification results matched the recorded initial database state.
 
 ## 9. Evidence Screenshots
 
-All experimental screenshots are stored in the `Evidence` directory.
+The following screenshots document the backup, archive verification, restore, and recovery process.
 
-| No. | Filename | Description |
-|---:|---|---|
-| 01 | `01_original_database_check.png` | Original database validation |
+| No. | Screenshot | Description |
+|---|---|---|
+| 01 | `01_original_database_check.png` | Initial database state and row counts |
 | 02 | `02_full_backup_command.png` | Full Backup command |
-| 03 | `03_full_backup_result.png` | Backup execution result |
-| 04 | `04_backup_file_properties.png` | Backup file size |
-| 05 | `05_backup_archive_verification.png` | Archive verification |
+| 03 | `03_full_backup_result.png` | Backup execution result and time |
+| 04 | `04_backup_file_properties.png` | Backup file properties and size |
+| 05 | `05_backup_archive_verification.png` | Backup archive listing |
 | 06 | `06_restore_result.png` | Initial restore result |
-| 07 | `07_restored_row_counts.png` | Restored record counts |
-| 08 | `08_restore_integrity_check.png` | Initial integrity check |
-| 09 | `09_milestone_restore.png` | Milestone restore |
-| 10 | `10_milestone_update.png` | Data-changing UPDATE |
-| 11 | `11_milestone_recovery.png` | Recovery after UPDATE |
+| 07 | `07_restored_row_counts.png` | Row counts after restoration |
+| 08 | `08_restore_integrity_check.png` | Data integrity verification |
+| 09 | `09_milestone_restore.png` | Restore before the milestone experiment |
+| 10 | `10_milestone_update.png` | Data-changing UPDATE transaction |
+| 11 | `11_milestone_recovery.png` | Recovery of the original student record |
 | 12 | `12_milestone_integrity.png` | Final integrity verification |
 
-Directory structure:
+### Directory Structure
 
----
+```text
+full_backup/
+│
+├── README.md
+│
+└── evidence/
+    ├── 01_original_database_check.png
+    ├── 02_full_backup_command.png
+    ├── 03_full_backup_result.png
+    ├── 04_backup_file_properties.png
+    ├── 05_backup_archive_verification.png
+    ├── 06_restore_result.png
+    ├── 07_restored_row_counts.png
+    ├── 08_restore_integrity_check.png
+    ├── 09_milestone_restore.png
+    ├── 10_milestone_update.png
+    ├── 11_milestone_recovery.png
+    └── 12_milestone_integrity.png
+```
 
-## 10. Handover Instructions for Other Team Members
+## 10. Handover Instructions for Other Members
 
-The following information is provided for subsequent team members.
+This section explains how other team members can use Member 2's work.
 
-### 10.1. Available Resources
+### 10.1 What Other Members Can Reuse
 
-- Original database setup scripts should be obtained from the project's database setup section.
-- The Full Backup file is named `uni_full_20261218.backup`.
-- Experimental screenshots are available in the `Evidence` directory.
-- The PostgreSQL Full Backup and Restore commands are documented in this README.
+Other members can refer to this folder for:
 
-### 10.2. Important Database Information
+- The Full Backup strategy and execution procedure.
+- The backup file location and format.
+- The recorded backup time and file size.
+- The archive verification procedure.
+- The restore procedure.
+- The milestone recovery experiment.
+- The SQL queries used for checking restored data.
 
-| Database | Purpose |
-|---|---|
-| `uni` | Original database |
-| `uni_restore_test` | Initial restore test |
-| `uni_milestone_test` | Milestone and recovery experiment |
+### 10.2 What Is Required Before Repeating the Restore
 
-These databases currently exist only on the machine where the experiments were performed. Cloning the GitHub repository does not automatically create them.
+If another member wants to repeat the restore experiment, they need:
+
+1. PostgreSQL installed and running.
+2. Access to the PostgreSQL server with a suitable account.
+3. The actual backup file `uni_full_20261218.backup`.
+4. The PostgreSQL `pg_restore` and `createdb` utilities.
+5. A separate, empty target database for restoration.
 
 The backup file is stored locally at:
 
@@ -535,33 +552,35 @@ The backup file is stored locally at:
 C:\DB_Backup\uni_full_20261218.backup
 ```
 
-It is not automatically included in the GitHub repository.
+It is not included in this GitHub folder. Therefore, cloning the repository alone is not sufficient to perform the restore. The backup file must be obtained separately from the member who created it or from the team's shared storage.
 
-If another team member needs the actual backup file, it must be shared separately through the team's approved file-sharing service.
+### 10.3 Important Database Safety Notes
 
-### 10.3. Important Notes
+- Do not restore experimental data into the original `uni` database.
+- Use a separate test database for recovery experiments.
+- Make sure the target database is empty before restoring.
+- Do not drop or recreate the original database when following the milestone recovery experiment.
+- The recorded execution times and file size are reference results from the original test environment. Other computers may produce different results.
+- If the original database schema or data changes later, create a new backup before using it for a new recovery experiment.
 
-- Do not perform experimental UPDATE, DELETE, or DROP operations on the original database.
-- Always use a separate test database for recovery experiments.
-- Confirm the database name before executing `dropdb`.
-- Do not assume that a local database or backup file is available on another team member's computer.
-- Other members can reuse the backup and restore procedures without repeating the entire initial setup, provided they have the required database and backup files.
+### 10.4 Relationship with Other Members' Tasks
 
----
+Member 2 provides the Full Backup and restore-verification procedure as a reference for the group.
+
+Other members can use the backup and the recorded initial database state when their tasks require a database backup or recovery reference.
+
+They do not need to repeat Member 2's entire experiment unless their own task requires it or they need to verify the backup independently.
 
 ## 11. Conclusion
 
-The PostgreSQL Full Backup and Recovery procedure was successfully implemented and tested.
+Member 2 successfully performed a Full Backup of the PostgreSQL `uni` database using the Custom format.
 
-The backup archive was readable, the database was restored successfully, and the milestone experiment demonstrated that data could be recovered to its previous state after a data-changing transaction.
+The backup archive was verified using `pg_restore -l` and successfully restored into separate test databases.
 
-After recovery:
+A data-changing transaction was simulated by updating a student's email address. After restoring the original Full Backup, the original email was recovered successfully.
 
-- Total records: 1,000,000
-- Pending grades: 29,205
-- Invalid references: 0
-- Original student email successfully recovered.
+The final row counts and selected relationship checks matched the recorded initial database state.
 
-The results demonstrate that the Full Backup can be used as a recovery point for the tested database state.
+Therefore, the experiment demonstrates that the created Full Backup can be used to restore the captured database state and that the restored data passed the documented integrity checks.
 
-**Member 2's Full Backup and Data Integrity Verification tasks are completed.**
+**Note:** This task uses `pg_dump` to create a logical backup of the `uni` database. It does not represent a physical backup of the entire PostgreSQL server or cluster.
