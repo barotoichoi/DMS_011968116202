@@ -1,0 +1,16 @@
+[2026-12-18 19:16:41] === Member 3 Backup Integrity & Restore Verification ===
+[2026-12-18 19:16:41] --- [Approach A.1] Verifying pg_basebackup manifest ---
+[2026-12-18 19:16:41] [PASS] pg_verifybackup succeeded on D:\DMS_011968116202\incremental_differential_backup\backups\base_ref
+[2026-12-18 19:16:41] --- [Approach A.2] Verifying WAL sequence continuity ---
+[2026-12-18 19:16:42] [PASS] Continuous WAL chain verified (2 segment(s): 00000001000000000000003C -> 00000001000000000000003D, 0 gaps)
+[2026-12-18 19:16:42] --- [Approach A.3] Isolated physical restore test (temporary cluster) ---
+[2026-12-18 19:16:43] Starting isolated restore cluster at D:\DMS_011968116202\incremental_differential_backup\restore_verify_cluster\data on port 5433...
+[2026-12-18 19:17:01] [PASS] Physical restore (Base + WAL) promoted on port 5433: total_rows=1010500, student 101 email='sv101.b2@student.example'
+[2026-12-18 19:17:01] Stopping isolated restore cluster on port 5433...
+[2026-12-18 19:17:03] --- [Approach B.1] Verifying pg_dump archive TOC ---
+[2026-12-18 19:17:03] [PASS] pg_restore -l succeeded (43 TOC lines)
+[2026-12-18 19:17:03] --- [Approach B.2] Testing Full + Differential restore into temporary DB 'uni_m3_verify' ---
+[2026-12-18 19:17:20] [PASS] Logical restore [Full + Differential] matched live DB: total_rows=1010500, student 101 email='sv101.b2@student.example', enrollment 1000001 grade='9.1:8.1:8.5'
+[2026-12-18 19:17:20] --- [Approach B.3] Testing Full + Inc1 + Inc2 restore into temporary DB 'uni_m3_verify' ---
+[2026-12-18 19:17:38] [PASS] Logical restore [Full + Inc1 + Inc2] matched live DB: total_rows=1010500, student 101 email='sv101.b2@student.example', enrollment 1000001 grade='9.1:8.1:8.5'
+[2026-12-18 19:17:38] Cleaning up temporary verification database 'uni_m3_verify'...
