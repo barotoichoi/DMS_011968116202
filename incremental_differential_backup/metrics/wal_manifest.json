@@ -1,0 +1,40 @@
+﻿{
+    "generated_at":  "2026-12-18T19:15:06.8964869+07:00",
+    "wal_t0":  "00000001000000000000003C",
+    "wal_t1":  "00000001000000000000003D",
+    "wal_t2":  "00000001000000000000003D",
+    "inc1_wals":  [
+                      "00000001000000000000003C"
+                  ],
+    "inc2_wals":  [
+                      "00000001000000000000003D"
+                  ],
+    "diff_wals":  [
+                      "00000001000000000000003C",
+                      "00000001000000000000003D"
+                  ],
+    "counts_t0":  {
+                      "departments":  5,
+                      "courses":  200,
+                      "students":  49000,
+                      "enrollments":  490000,
+                      "grades":  460795,
+                      "total_rows":  1000000
+                  },
+    "counts_t1":  {
+                      "departments":  5,
+                      "courses":  200,
+                      "students":  49500,
+                      "enrollments":  492500,
+                      "grades":  463295,
+                      "total_rows":  1005500
+                  },
+    "counts_t2":  {
+                      "departments":  5,
+                      "courses":  200,
+                      "students":  50000,
+                      "enrollments":  495000,
+                      "grades":  465295,
+                      "total_rows":  1010500
+                  }
+}
