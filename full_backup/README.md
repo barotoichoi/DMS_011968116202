@@ -86,7 +86,7 @@ The backup was created using PostgreSQL's `pg_dump` utility in Custom format.
 
 ### 4.2 Backup Command
 
-A reusable PowerShell script implementing this procedure (including `pg_restore -l` archive verification and size/time logging) is provided in [`full_backup.ps1`](full_backup.ps1).
+A reusable PowerShell script implementing this procedure (including `ddMMyy_HHmm` filenames saved to `full_backup\backup_file`, `pg_restore -l` archive verification, size/time logging, and retention keeping only the 5 most recent backups) is provided in [`full_backup.ps1`](full_backup.ps1). Run it from PowerShell with `.\full_backup\full_backup.ps1` (use `-KeepCount` to change how many backups to keep, or `0` to disable cleanup; use `-OutputDir` to save elsewhere).
 
 Or open PowerShell and execute manually:
 
