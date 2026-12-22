@@ -1,0 +1,3 @@
+T0: dept=5, courses=200, students=49000, enrollments=490000, grades=460795, total=1000000
+T1: dept=5, courses=200, students=49500, enrollments=492500, grades=463295, total=1005500
+T2: dept=5, courses=200, students=50000, enrollments=495000, grades=465295, total=1010500
