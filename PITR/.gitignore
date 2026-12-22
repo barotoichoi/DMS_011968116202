@@ -1,0 +1,7 @@
+/Backup/*
+!/Backup/DAT_FILE_TV2_VAO_DAY.txt
+/KetQua/
+/bin/
+/obj/
+*.cnf
+*.ini

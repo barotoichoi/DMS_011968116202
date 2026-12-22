@@ -1,4 +1,10 @@
-Chép đúng một file .backup của TV2 vào thư mục này.
-Tên trong README của nhóm là uni_full_20261218.backup. Nếu tên khác, giữ nguyên vẫn được.
-Quay lại thư mục bên ngoài và nhấp đúp CHAY_NHANH.cmd.
-Không đặt file mô phỏng chung với file thật.
+Lưu đúng một tệp .sql của MySQL tại đây, rồi mở Terminal ở PITR và chạy
+dotnet run -- --step
+
+Nếu có nhiều tệp, chỉ rõ đường dẫn
+dotnet run -- --step --file ".\Backup\uni_tv2_mysql.sql"
+
+Chưa có dữ liệu của nhóm? Chạy bản nhỏ bằng dotnet run -- --demo --step
+
+Chỉ nạp SQL tin cậy. Định dạng .backup của PostgreSQL không thể nạp trực tiếp.
+Git bỏ qua dữ liệu trong thư mục này. Xem README.md để biết cấu trúc cần có.

@@ -1,21 +1,19 @@
--- Dùng ở cả bốn mốc. Luôn truy vấn đúng bảng của uni trong cụm tạm.
-SELECT (SELECT email::text FROM public.students WHERE student_id=1),
-       (SELECT count(*) FROM public.departments),
-       (SELECT count(*) FROM public.courses),
-       (SELECT count(*) FROM public.students),
-       (SELECT count(*) FROM public.enrollments),
-       (SELECT count(*) FROM public.grades),
-       (SELECT count(*) FROM public.enrollments e WHERE NOT EXISTS
-          (SELECT 1 FROM public.grades g WHERE g.enrollment_id=e.enrollment_id)),
-       (SELECT count(*) FROM public.courses c LEFT JOIN public.departments d USING(department_id)
+-- Một hàng kết quả tại mỗi mốc A, B, C, D. C# tính thêm SHA-256 của bảng students.
+SELECT (SELECT email FROM students WHERE student_id=1) AS email,
+       (SELECT COUNT(*) FROM departments) AS departments,
+       (SELECT COUNT(*) FROM courses) AS courses,
+       (SELECT COUNT(*) FROM students) AS students,
+       (SELECT COUNT(*) FROM enrollments) AS enrollments,
+       (SELECT COUNT(*) FROM grades) AS grades_count,
+       (SELECT COUNT(*) FROM enrollments e LEFT JOIN grades g USING(enrollment_id)
+          WHERE g.enrollment_id IS NULL) AS pending,
+       (SELECT COUNT(*) FROM courses c LEFT JOIN departments d USING(department_id)
           WHERE d.department_id IS NULL)
-     + (SELECT count(*) FROM public.students s LEFT JOIN public.departments d USING(department_id)
+     + (SELECT COUNT(*) FROM students s LEFT JOIN departments d USING(department_id)
           WHERE d.department_id IS NULL)
-     + (SELECT count(*) FROM public.enrollments e LEFT JOIN public.students s USING(student_id)
+     + (SELECT COUNT(*) FROM enrollments e LEFT JOIN students s USING(student_id)
           WHERE s.student_id IS NULL)
-     + (SELECT count(*) FROM public.enrollments e LEFT JOIN public.courses c USING(course_id)
+     + (SELECT COUNT(*) FROM enrollments e LEFT JOIN courses c USING(course_id)
           WHERE c.course_id IS NULL)
-     + (SELECT count(*) FROM public.grades g LEFT JOIN public.enrollments e USING(enrollment_id)
-          WHERE e.enrollment_id IS NULL),
-       (SELECT md5(string_agg(md5(to_jsonb(s)::text), '' ORDER BY s.student_id))
-        FROM public.students s);
+     + (SELECT COUNT(*) FROM grades g LEFT JOIN enrollments e USING(enrollment_id)
+          WHERE e.enrollment_id IS NULL) AS invalid_references;
