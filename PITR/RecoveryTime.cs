@@ -3,12 +3,19 @@ using System.Globalization;
 static class RecoveryTime
 {
     const string ServerFormat = "yyyy-MM-dd HH:mm:ss.ffffffzz";
-    const string LocalFormat = "dd/MM/yyyy HH:mm:ss.ffffff";
+    const string LocalFormat = "dd/MM/yyyy HH:mm:ss";
     static readonly CultureInfo Culture = CultureInfo.InvariantCulture;
     static readonly TimeSpan Vietnam = TimeSpan.FromHours(7);
 
-    static DateTimeOffset Local(string utc) =>
-        DateTimeOffset.ParseExact(utc, ServerFormat, Culture).ToOffset(Vietnam);
+    // Bỏ phần lẻ khi hiển thị và chọn mốc. Binlog vẫn giữ nguyên thời gian COMMIT.
+    static DateTimeOffset Local(string utc)
+    {
+        var instant = DateTimeOffset.ParseExact(utc, ServerFormat, Culture);
+        return instant.AddTicks(-(instant.Ticks % TimeSpan.TicksPerSecond)).ToOffset(Vietnam);
+    }
+
+    public static string WholeSecondUtc(string utc) =>
+        Local(utc).ToUniversalTime().ToString(ServerFormat, Culture);
 
     public static string Display(string utc) => Local(utc).ToString(LocalFormat, Culture);
 
@@ -24,8 +31,9 @@ static class RecoveryTime
         Console.WriteLine($"Chọn sau  {Display(valid)}  (đã lưu email đúng)");
         Console.WriteLine($"và trước  {Display(beforeError)}  (sắp ghi email sai).");
         Console.WriteLine($"Enter để dùng mốc gợi ý {Display(suggested)}.");
-        Console.WriteLine("Hoặc nhập HH:mm:ss, có thể thêm phần lẻ của giây, tối đa 6 chữ số.");
-        Console.WriteLine("Nếu qua ngày, nhập cả ngày theo dạng dd/MM/yyyy HH:mm:ss.");
+        Console.WriteLine(start.Date == end.Date
+            ? "Hoặc nhập giờ theo dạng HH:mm:ss."
+            : "Hai mốc khác ngày. Nhập ngày và giờ theo dạng dd/MM/yyyy HH:mm:ss.");
         while (true)
         {
             token.ThrowIfCancellationRequested();
@@ -37,7 +45,7 @@ static class RecoveryTime
             if (input.Length == 0) return suggested;
             if (!input.Contains(' ') && start.Date == end.Date)
                 input = start.ToString("dd/MM/yyyy ", Culture) + input;
-            if (DateTime.TryParseExact(input, ["dd/MM/yyyy HH:mm:ss", "dd/MM/yyyy HH:mm:ss.FFFFFF"],
+            if (DateTime.TryParseExact(input, LocalFormat,
                     Culture, DateTimeStyles.None, out var wallTime))
             {
                 var chosen = new DateTimeOffset(wallTime, Vietnam);

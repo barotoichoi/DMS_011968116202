@@ -1,7 +1,11 @@
-Lưu đúng một tệp .sql của MySQL tại đây, rồi mở Terminal ở PITR và chạy
+Tại thư mục PITR, chạy:
 dotnet run -- --step
 
-Nếu có nhiều tệp, chỉ rõ đường dẫn
+PITR ưu tiên Full Backup mới nhất đã ghi xong của TV2 trong C:\MySQL_Backup.
+Nếu không có file đúng tên ở đó, PITR tìm uni_full_yyyyMMdd_HHmmss.sql trong thư mục Backup này.
+Nếu Backup chỉ chứa một file .sql đặt tên khác, chương trình vẫn có thể dùng file đó.
+
+Để chọn riêng một file, chạy:
 dotnet run -- --step --file ".\Backup\uni_tv2_mysql.sql"
 
 Chưa có dữ liệu của nhóm? Chạy bản nhỏ bằng dotnet run -- --demo --step
