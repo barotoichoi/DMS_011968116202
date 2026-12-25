@@ -8,7 +8,7 @@
 4. Để chạy riêng, chọn **Terminal → Run Task… → TV5 - Chọn một sự cố** rồi chọn **01**, **02** hoặc **03**. Mỗi lần chạy riêng dùng dữ liệu mẫu mới và cho kết quả **1/1 PASS** nếu đạt.
 5. Để chạy liền mạch, chọn **Terminal → Run Task… → TV5 - Chạy tự động cả 3 sự cố**.
 
-Các tác vụ gọi lệnh `dotnet` trong Terminal. Máy cần Windows, .NET SDK hỗ trợ `net10.0`, .NET Runtime 10 và bộ MySQL Server 8.0 trong `C:\Program Files\MySQL\MySQL Server 8.0\bin`. Không cần cài tiện ích C# để chạy các tác vụ này.
+Các tác vụ gọi lệnh `dotnet` trong Terminal. Máy cần Windows, .NET SDK hỗ trợ `net10.0`, .NET Runtime 10 và MySQL Server. Chương trình tìm trong `C:\Program Files\MySQL`, ưu tiên `MySQL Server 8.4\bin` rồi đến `MySQL Server 8.0\bin`. Thư mục được chọn phải có đủ `mysql.exe`, `mysqld.exe`, `mysqldump.exe` và `mysqlbinlog.exe`. Không cần cài tiện ích C# để chạy các tác vụ này.
 
 ## Các lệnh tương đương trong Terminal
 
@@ -29,7 +29,7 @@ Mở [Program.cs](Program.cs) rồi dùng **Ctrl + F** tìm một trong ba hàm 
 | Hàm | Sự cố và cách kiểm chứng |
 |---|---|
 | `Rollback()` | Sinh viên 2 bị sửa nhầm email trong một giao dịch đang mở. Đọc email ở ba thời điểm trong cùng kết nối. Sau `ROLLBACK`, một kết nối mới cũng đọc được email gốc. |
-| `FullRestore()` | Xóa điểm của mã đăng ký 1–10 rồi COMMIT. Số dòng giảm từ 100.000 xuống 99.990 và `check.sql` báo FAIL do thiếu 10 điểm. Sau khi nạp lại bản sao, 10 dòng trở lại và kiểm tra phải PASS. Không có giao dịch hợp lệ khác cần giữ sau mốc sao lưu này. |
+| `FullRestore()` | Xóa điểm của mã đăng ký 1–10 rồi COMMIT. Số dòng giảm từ 200 xuống 190 và `check.sql` báo FAIL do thiếu 10 điểm. Sau khi nạp lại bản sao, 10 dòng trở lại và kiểm tra phải PASS. Không có giao dịch hợp lệ khác cần giữ sau mốc sao lưu này. |
 | `Pitr()` | Sau khi sao lưu, cập nhật email đúng rồi cập nhật sai, cả hai đều COMMIT. Máy đích nạp bản sao và phát lại binlog tới cuối giao dịch đúng. SHA-256 của nội dung 5 bảng trên máy đích phải khớp thời điểm ngay trước sự cố. |
 
 [MySqlLab.cs](MySqlLab.cs) khởi tạo MySQL trên cổng cục bộ riêng, kiểm tra đường dẫn dữ liệu và mã máy chủ trước khi mô phỏng. Dữ liệu nguồn nằm ở [MySQL](../MySQL). Chương trình đổi chỉ thị chọn schema sang `dms` trong bản nạp tạm và giữ nguyên email mẫu. Máy chủ cổng 3306 không tham gia. Để chương trình chạy đến khi Terminal báo kết thúc để các tiến trình tạm được dọn dẹp.

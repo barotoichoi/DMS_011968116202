@@ -28,7 +28,7 @@ static class Report
         File.WriteAllText(Path.Combine(folder, "bao-cao.html"), page, new UTF8Encoding(false));
     }
 
-    public static void Save(string folder, string version, int source, int dest, string[] tx,
+    public static void Save(string folder, string version, int totalRows, int source, int dest, string[] tx,
         string before, string missing, string restored, long ms, string original, string good, string bad, string recovered,
         BinPoint start, BinPoint stop, BinPoint end, string targetHash, string finalHash, long pitrMs)
     {
@@ -60,7 +60,7 @@ static class Report
         </style></head><body><main>
         <header><span>DMS &nbsp; / &nbsp; Thành viên 5</span><span>3/3 tình huống đạt</span></header>
         <h1>Kiểm thử phục hồi dữ liệu sinh viên</h1>
-        <p class="sub">{{DateTimeOffset.Now:dd/MM/yyyy HH:mm:ss zzz}} &nbsp; · &nbsp; MySQL {{HtmlEncode(version)}} &nbsp; · &nbsp; 5 bảng, 210.205 dòng dữ liệu mẫu</p>
+        <p class="sub">{{DateTimeOffset.Now:dd/MM/yyyy HH:mm:ss zzz}} &nbsp; · &nbsp; MySQL {{HtmlEncode(version)}} &nbsp; · &nbsp; 5 bảng, {{totalRows}} dòng dữ liệu mẫu</p>
         <p>Nhóm kiểm tra khả năng hoàn tác một thay đổi chưa lưu, phục hồi điểm đã xóa và giữ lại lần sửa email hợp lệ gần nhất. Các thao tác chạy trên hai máy chủ MySQL tạm với schema <b>dms</b>.</p>
         <h2>Đối chiếu ba thời điểm</h2>
         <table><thead><tr><th>Tình huống</th><th>Trước sự cố</th><th>Khi xảy ra sự cố</th><th>Sau phục hồi</th></tr></thead><tbody>
