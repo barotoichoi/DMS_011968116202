@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UseAppHost>false</UseAppHost>
+    <DefaultItemExcludes>$(DefaultItemExcludes);KetQua/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../PITR/MySqlLab.cs;../PITR/Binlog.cs;../PITR/RecoveryTime.cs" Link="PITR/%(Filename)%(Extension)" />
+    <Content Include="../MySQL/schema.sql;../MySQL/data.sql;../MySQL/check.sql"
+             Link="Sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="UniDesk.html" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Mo UniDesk.cmd;README.md" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

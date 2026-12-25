@@ -122,6 +122,8 @@ sealed class MySqlLab(string bin, string root, string label, int id) : IDisposab
     }
 
     public string Sql(string sql) => Run(Client(admin, "uni", "-e", sql));
+    // Giữ cùng kết nối trong các bước UPDATE và ROLLBACK của UniDesk.
+    public ProcessStartInfo Session() => Client(admin, "--unbuffered", "uni");
     public string Now() => Sql("SELECT DATE_FORMAT(UTC_TIMESTAMP(6),'%Y-%m-%d %H:%i:%s.%f+00')");
     public void Import(string file) => Run(Client(importer, "uni"), input: file);
     public void Restore(string file) => Run(Client(admin, "uni"), input: file);

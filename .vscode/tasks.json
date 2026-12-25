@@ -2,6 +2,15 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "UniDesk - Mở ứng dụng quản lý sinh viên",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["run", "--project", "UniDesk/UniDesk.csproj"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "problemMatcher": "$msCompile"
+    },
+    {
       "label": "TV5 - Chạy 3 sự cố từng bước",
       "type": "process",
       "command": "dotnet",
