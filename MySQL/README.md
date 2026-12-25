@@ -1,10 +1,10 @@
 # Quản lý sinh viên · MySQL 8.4
 
-Cơ sở dữ liệu `uni` dùng cho bài thực hành sao lưu và phục hồi. Mỗi lần nạp trên máy mới, nhóm sử dụng cùng **10.000 sinh viên** và **100.000 kết quả học tập**. Dữ liệu giả lập được lưu sẵn trong các lệnh `INSERT`.
+Cơ sở dữ liệu `uni` dùng cho bài thực hành sao lưu và phục hồi. Mỗi lần nạp trên máy mới, nhóm sử dụng cùng **100 sinh viên** và **200 kết quả học tập**. Dữ liệu giả lập được lưu sẵn trong các lệnh `INSERT`.
 
 ## Khởi tạo
 
-**Nếu máy đã có `uni`**, chỉ chạy [check.sql](check.sql) để đối chiếu. Bộ cài dành cho máy chưa có database này.
+**Nếu máy đã có `uni`**, đừng nạp chồng dữ liệu. [check.sql](check.sql) chỉ báo PASS cho bộ mẫu 100 sinh viên này. Bộ cài dành cho máy chưa có database này.
 
 Mở terminal trong thư mục `MySQL` chứa [setup.sql](setup.sql). Chạy lệnh sau với MySQL Command Line Client. Thay `root` nếu dùng tài khoản khác có quyền tạo database.
 
@@ -31,11 +31,11 @@ Nếu dùng **MySQL Workbench**, mở và chạy lần lượt ba file dưới �
 | Bảng | Dữ liệu | Số dòng |
 |---|---|---:|
 | `departments` | Khoa | 5 |
-| `students` | Sinh viên | 10.000 |
-| `courses` | Học phần | 200 |
-| `enrollments` | Đăng ký học phần | 100.000 |
-| `grades` | Kết quả học tập | 100.000 |
-| **Tổng** | | **210.205** |
+| `students` | Sinh viên | 100 |
+| `courses` | Học phần | 10 |
+| `enrollments` | Đăng ký học phần | 200 |
+| `grades` | Kết quả học tập | 200 |
+| **Tổng** | | **515** |
 
 Khi dữ liệu khớp mẫu, `result` là **PASS**, `changed_tables` trống, `errors` và `wrong_load` đều bằng 0. Nếu có **FAIL**, xem tên bảng trong `changed_tables` và hai cột lỗi. Tổng CRC32 giúp phát hiện sai lệch nhưng không bảo đảm phát hiện mọi thay đổi.
 
@@ -43,7 +43,7 @@ Khi dữ liệu khớp mẫu, `result` là **PASS**, `changed_tables` trống, `
 
 ![Năm bảng trong database uni](ERD.png)
 
-Mỗi sinh viên học 5 môn mỗi kỳ trong năm học 2025–2026. Mỗi lượt đăng ký có tối đa một kết quả. Bộ mẫu đã có đủ điểm cho cả hai kỳ. Điểm tổng kết được làm tròn đến một chữ số thập phân từ 40% điểm giữa kỳ và 60% điểm cuối kỳ.
+Mỗi khoa có 20 sinh viên và 2 học phần đại diện. Mỗi sinh viên học 1 môn mỗi kỳ trong năm học 2025–2026. Mỗi lượt đăng ký có tối đa một kết quả. Bộ mẫu đã có đủ điểm cho cả hai kỳ. Điểm tổng kết được làm tròn đến một chữ số thập phân từ 40% điểm giữa kỳ và 60% điểm cuối kỳ.
 
 ## Truy vấn mẫu
 

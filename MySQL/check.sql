@@ -9,22 +9,22 @@ WITH audit AS (
     UNION ALL
     SELECT 'courses' AS tbl, COUNT(*) AS n,
            SUM(CRC32(CONCAT_WS('|', course_id, course_code, course_name, credits, department_id))) AS sig,
-           200 AS expected_n, 448343297596 AS expected_sig
+           10 AS expected_n, 16657003601 AS expected_sig
     FROM courses
     UNION ALL
     SELECT 'students' AS tbl, COUNT(*) AS n,
            SUM(CRC32(CONCAT_WS('|', student_id, full_name, email, admission_year, department_id))) AS sig,
-           10000 AS expected_n, 21680524614076 AS expected_sig
+           100 AS expected_n, 206325809633 AS expected_sig
     FROM students
     UNION ALL
     SELECT 'enrollments' AS tbl, COUNT(*) AS n,
            SUM(CRC32(CONCAT_WS('|', enrollment_id, student_id, course_id, academic_year, semester))) AS sig,
-           100000 AS expected_n, 214995548680301 AS expected_sig
+           200 AS expected_n, 459449473318 AS expected_sig
     FROM enrollments
     UNION ALL
     SELECT 'grades' AS tbl, COUNT(*) AS n,
            SUM(CRC32(CONCAT_WS('|', enrollment_id, midterm, final_exam, overall))) AS sig,
-           100000 AS expected_n, 215439321165127 AS expected_sig
+           200 AS expected_n, 402457790072 AS expected_sig
     FROM grades
 ), totals AS (
     SELECT MAX(CASE WHEN tbl = 'departments' THEN n END) AS departments,
@@ -52,8 +52,8 @@ WITH audit AS (
         SELECT s.student_id
         FROM students s LEFT JOIN enrollments e ON s.student_id = e.student_id
         GROUP BY s.student_id
-        HAVING SUM(e.semester = 1) <> 5 OR SUM(e.semester = 2) <> 5
-            OR COUNT(DISTINCT e.course_id) <> 10
+        HAVING SUM(e.semester = 1) <> 1 OR SUM(e.semester = 2) <> 1
+            OR COUNT(DISTINCT e.course_id) <> 2
     ) AS bad
 )
 SELECT t.*, i.errors, l.wrong_load,
