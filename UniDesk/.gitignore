@@ -1,0 +1,6 @@
+bin/
+obj/
+KetQua/
+*.user
+*.log
+students.json*
