@@ -1,0 +1,101 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "TV5 - Chạy 3 sự cố từng bước",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+        "test/TV5.csproj",
+        "--",
+        "--step"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "TV5 - Chạy tự động cả 3 sự cố",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+        "test/TV5.csproj"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "TV5 - Chọn một sự cố",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+        "test/TV5.csproj",
+        "--",
+        "--case",
+        "${input:tv5Case}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "clear": true,
+        "showReuseMessage": false
+      },
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "tv5Case",
+      "description": "Chọn sự cố để chạy trên cơ sở dữ liệu mẫu",
+      "type": "pickString",
+      "options": [
+        {
+          "label": "01 · Sửa email chưa COMMIT (ROLLBACK)",
+          "value": "1"
+        },
+        {
+          "label": "02 · Xóa 10 dòng điểm (Full Restore)",
+          "value": "2"
+        },
+        {
+          "label": "03 · Sửa email đã COMMIT (PITR)",
+          "value": "3"
+        }
+      ]
+    }
+  ]
+}
