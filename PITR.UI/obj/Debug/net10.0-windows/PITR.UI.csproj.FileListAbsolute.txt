@@ -1,0 +1,17 @@
+D:\Mon_dai_cuong\Database Management System\PITR.UI\obj\Debug\net10.0-windows\PITR.UI.GeneratedMSBuildEditorConfig.editorconfig
+D:\Mon_dai_cuong\Database Management System\PITR.UI\obj\Debug\net10.0-windows\PITR.UI.AssemblyInfoInputs.cache
+D:\Mon_dai_cuong\Database Management System\PITR.UI\obj\Debug\net10.0-windows\PITR.UI.AssemblyInfo.cs
+D:\Mon_dai_cuong\Database Management System\PITR.UI\obj\Debug\net10.0-windows\PITR.UI.csproj.CoreCompileInputs.cache
+D:\Mon_dai_cuong\Database Management System\PITR.UI\obj\Debug\net10.0-windows\PITR.UI.sourcelink.json
+D:\Mon_dai_cuong\Database Management System\PITR.UI\bin\Debug\net10.0-windows\PITR.UI.exe
+D:\Mon_dai_cuong\Database Management System\PITR.UI\bin\Debug\net10.0-windows\PITR.UI.deps.json
+D:\Mon_dai_cuong\Database Management System\PITR.UI\bin\Debug\net10.0-windows\PITR.UI.runtimeconfig.json
+D:\Mon_dai_cuong\Database Management System\PITR.UI\bin\Debug\net10.0-windows\PITR.UI.runtimeconfig.dev.json
+D:\Mon_dai_cuong\Database Management System\PITR.UI\bin\Debug\net10.0-windows\PITR.UI.dll
+D:\Mon_dai_cuong\Database Management System\PITR.UI\bin\Debug\net10.0-windows\PITR.UI.pdb
+D:\Mon_dai_cuong\Database Management System\PITR.UI\obj\Debug\net10.0-windows\PITR.UI.dll
+D:\Mon_dai_cuong\Database Management System\PITR.UI\obj\Debug\net10.0-windows\refint\PITR.UI.dll
+D:\Mon_dai_cuong\Database Management System\PITR.UI\obj\Debug\net10.0-windows\PITR.UI.pdb
+D:\Mon_dai_cuong\Database Management System\PITR.UI\obj\Debug\net10.0-windows\PITR.UI.genruntimeconfig.cache
+D:\Mon_dai_cuong\Database Management System\PITR.UI\obj\Debug\net10.0-windows\ref\PITR.UI.dll
+D:\Mon_dai_cuong\Database Management System\PITR.UI\obj\Debug\net10.0-windows\PITR.UI.csproj.Up2Date
