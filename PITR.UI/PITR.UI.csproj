@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -8,4 +8,14 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <Target Name="BuildRecoveryRunner" AfterTargets="Build">
+    <MSBuild Projects="../PITR/TV4.csproj" Targets="Restore;Build" Properties="Configuration=$(Configuration);OutDir=$(TargetDir)runner\;UseAppHost=false" />
+    <!-- TV4 creates uni before importing the sample. -->
+    <PropertyGroup>
+      <Schema>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/../MySQL/schema.sql'))</Schema>
+      <SampleSchema>$([System.Text.RegularExpressions.Regex]::Replace($(Schema), '(?im)^CREATE DATABASE uni [^;]+;', ''))</SampleSchema>
+      <SampleRows>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/../MySQL/data.sql'))</SampleRows>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(TargetDir)uni_full_200.sql" Lines="$([MSBuild]::Escape($(SampleSchema)))%0A$([MSBuild]::Escape($(SampleRows)))" Overwrite="true" />
+  </Target>
 </Project>

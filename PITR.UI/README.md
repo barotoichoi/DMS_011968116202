@@ -1,23 +1,19 @@
-# UniRestore desktop UI
+# UniRestore trên Windows
 
-This Windows Forms app provides a simple desktop interface for the existing PITR console workflow. It does not replace the recovery implementation: it starts `PITR/TV4.csproj` as a hidden child process and shows its output, stage progress, and prompts in the UI.
+Giao diện Windows Forms dựa trên bản của nhóm tại commit `e829069`. Cần .NET 10 SDK và MySQL Server 8.4 hoặc 8.0.
 
-## Run
-
-From the repository root:
+Chạy từ thư mục gốc của dự án bằng PowerShell.
 
 ```powershell
-dotnet run --project .\PITR.UI\PITR.UI.csproj
+dotnet run --project PITR.UI/PITR.UI.csproj
 ```
 
-Or run `PITR.UI\run-ui.ps1`.
+Khi build, ứng dụng tạo tệp mẫu trong thư mục đầu ra từ `MySQL/schema.sql` và `MySQL/data.sql` có sẵn trong dự án.
 
-## Use
+1. Giữ **Use a MySQL backup file** để dùng `uni_full_200.sql` với 100 sinh viên và 200 dòng điểm. **Small demo dataset** chỉ có 9 bản ghi.
+2. Kiểm tra **MySQL bin folder**. Nếu cần, chọn **Find folder** và trỏ tới thư mục chứa mysql.exe, mysqld.exe, mysqldump.exe và mysqlbinlog.exe.
+3. Bấm **Start recovery run**, sau đó bấm **Continue to next step** mỗi khi chương trình chờ.
+4. Để trống giờ và bấm **Use this time** để chọn mốc sau lần sửa đúng và trước lần sửa sai.
+5. Bấm **Continue to next step**. Khi thấy **PASS**, để trống và bấm **Send response** để kết thúc. Nếu muốn kiểm tra qua Workbench, nhập P trước khi gửi, sau đó gửi một dòng trống khi xem xong.
 
-1. Choose **Small demo dataset** to use the built-in nine-row scenario, or choose **Use a MySQL backup file** and select a compatible `uni_full_*.sql` dump.
-2. Set **MySQL bin folder** to the directory containing `mysqld.exe`, `mysql.exe`, `mysqldump.exe`, and `mysqlbinlog.exe`. The default is the usual MySQL Server 8.0 installation path; use **Find folder** when MySQL was installed elsewhere.
-3. Select **Start recovery run**. The UI shows the seven stages and their output.
-4. Select **Continue to next step** when prompted. At the recovery-time prompt, enter `HH:mm:ss` in Vietnam local time (UTC+7), or leave it blank to use the suggested time.
-5. A successful recovery ends with **Recovery verified** and a `PASS` line in the activity log. The HTML evidence report is created under `PITR/KetQua/`.
-
-Closing the window during an active run asks whether to stop the application and its temporary MySQL processes.
+Chương trình chạy TV4.dll trong thư mục riêng của giao diện trên hai máy chủ MySQL tạm. Báo cáo nằm trong `PITR/KetQua`. Chỉ nạp tệp SQL từ nguồn tin cậy.

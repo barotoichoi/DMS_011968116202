@@ -24,7 +24,6 @@ while (project != null && !File.Exists(Path.Combine(project.FullName, "TV5.cspro
 if (project?.Parent == null) throw new DirectoryNotFoundException("Không tìm thấy test/TV5.csproj.");
 string root = project.FullName;
 string input = Path.Combine(project.Parent.FullName, "MySQL");
-var bin = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "MySQL", "MySQL Server 8.0", "bin");
 var run = Path.Combine(root, "KetQua", $"{DateTime.Now:yyyyMMdd_HHmmss}_{Guid.NewGuid():N}"[..24]);
 if (Directory.Exists(run)) throw new IOException("Thư mục này đã có kết quả.");
 Directory.CreateDirectory(run);
@@ -93,8 +92,13 @@ var temp = Directory.CreateTempSubdirectory("DMS-TV5-");
 try {
     Write($"DMS   |   THÀNH VIÊN 5   |   KIỂM THỬ PHỤC HỒI   |   {DateTimeOffset.Now:dd/MM/yyyy HH:mm:ss zzz}");
     Write("Thư mục kết quả   " + run);
-    foreach (string exe in new[] {"mysql","mysqld","mysqldump","mysqlbinlog"})
-        Check(File.Exists(Path.Combine(bin,exe+".exe")), "Thiếu " + exe + ".exe trong " + bin);
+    var mysqlRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "MySQL");
+    string[] tools = ["mysql.exe", "mysqld.exe", "mysqldump.exe", "mysqlbinlog.exe"];
+    var bin = new[] { "8.4", "8.0" }
+        .Select(version => Path.Combine(mysqlRoot, $"MySQL Server {version}", "bin"))
+        .FirstOrDefault(dir => tools.All(tool => File.Exists(Path.Combine(dir, tool))))
+        ?? throw new FileNotFoundException($"Không tìm thấy bộ công cụ MySQL 8.4 hoặc 8.0 đầy đủ trong {mysqlRoot}. Cần {string.Join(", ", tools)}.");
+    Write("Công cụ MySQL   " + bin);
     foreach (string file in new[] {"schema.sql","data.sql"})
         File.WriteAllText(Path.Combine(temp.FullName,file), Sample(file), new UTF8Encoding(false));
     string audit = Sample("check.sql");
@@ -115,7 +119,9 @@ try {
     var baseline = Audit(src);
     Write("Ban đầu   " + AuditSummary(baseline));
     Check(baseline.EndsWith("\tPASS"), "Dữ liệu ban đầu khác mẫu. Dừng trước khi mô phỏng.");
-    Write("5 khoa   |   200 môn   |   10.000 sinh viên   |   100.000 đăng ký   |   100.000 điểm");
+    var counts = baseline.Split('\t');
+    int gradeCount = int.Parse(counts[4]);
+    Write($"{counts[0]} khoa   |   {counts[1]} môn   |   {counts[2]} sinh viên   |   {counts[3]} đăng ký   |   {gradeCount} điểm");
     cancel.Token.ThrowIfCancellationRequested();
 
     string[] Rollback() {
@@ -140,14 +146,14 @@ try {
         Write("     grades.enrollment_id từ 1 đến 10   |   Không có giao dịch hợp lệ sau backup.");
         string full = Backup(src, "02_dms_full.sql");
         string before = GradeCounts(src);
-        Check(before == "100000\t10\t0", "Số điểm ban đầu không đúng.");
+        Check(before == $"{gradeCount}\t10\t0", "Số điểm ban đầu không đúng.");
         Write("  TRƯỚC     " + GradeReport(before));
         string removed = src.Sql("START TRANSACTION; DELETE FROM grades WHERE enrollment_id BETWEEN 1 AND 10; SELECT ROW_COUNT(); COMMIT;");
         string missing = GradeCounts(src);
         string failedAudit = Audit(src);
         Write("  SỰ CỐ     " + GradeReport(missing));
         Write("            " + AuditSummary(failedAudit) + "  (dự kiến)");
-        Check(removed=="10" && missing=="99990\t0\t10" && failedAudit.EndsWith("\tgrades\t10\t0\tFAIL"), "Mô phỏng mất điểm chưa đúng.");
+        Check(removed=="10" && missing==$"{gradeCount - 10}\t0\t10" && failedAudit.EndsWith("\tgrades\t10\t0\tFAIL"), "Mô phỏng mất điểm chưa đúng.");
         var timer = Stopwatch.StartNew();
         src.Restore(full);
         timer.Stop();
@@ -215,7 +221,7 @@ try {
         var full = FullRestore();
         Pause();
         var pitr = Pitr();
-        Report.Save(run, src.Version, src.Port, dst.Port, tx, full.Before, full.Missing, full.Restored, full.Ms,
+        Report.Save(run, src.Version, int.Parse(counts[5]), src.Port, dst.Port, tx, full.Before, full.Missing, full.Restored, full.Ms,
             pitr.Original, pitr.Good, pitr.Bad, pitr.Recovered, pitr.Start, pitr.Stop, pitr.End,
             pitr.TargetHash, pitr.FinalHash, pitr.Ms);
         Write("\nKẾT QUẢ   3/3 PASS   |   01 ROLLBACK   |   02 FULL RESTORE   |   03 PITR");

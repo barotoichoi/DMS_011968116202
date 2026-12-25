@@ -142,7 +142,10 @@ public partial class Form1 : Form
 
         var binRow = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, ColumnStyles = { new ColumnStyle(SizeType.Absolute, 110), new ColumnStyle(SizeType.Percent, 100), new ColumnStyle(SizeType.Absolute, 116) } };
         var binLabel = new Label { Text = "MySQL bin folder", ForeColor = Muted, Font = new Font("Segoe UI", 8.5F), TextAlign = ContentAlignment.MiddleLeft, Dock = DockStyle.Fill };
-        binPath.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "MySQL", "MySQL Server 8.0", "bin"); StyleTextBox(binPath);
+        var mysqlRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "MySQL");
+        var preferred = Path.Combine(mysqlRoot, "MySQL Server 8.4", "bin");
+        binPath.Text = File.Exists(Path.Combine(preferred, "mysqld.exe")) ? preferred : Path.Combine(mysqlRoot, "MySQL Server 8.0", "bin");
+        StyleTextBox(binPath);
         var binBrowse = SmallButton("Find folder", false); binBrowse.Click += (_, _) => BrowseBin();
         binRow.Controls.Add(binLabel, 0, 0); binRow.Controls.Add(binPath, 1, 0); binRow.Controls.Add(binBrowse, 2, 0);
         grid.Controls.Add(binRow, 0, 3);
@@ -221,7 +224,7 @@ public partial class Form1 : Form
         string[] missing = tools.Where(x => !File.Exists(Path.Combine(bin, x))).ToArray();
         if (missing.Length > 0)
         {
-            MessageBox.Show(this, "MySQL tools were not found in the selected folder:\n\n" + string.Join("\n", missing) + "\n\nUse Find folder to select the MySQL Server 8.0 bin directory.", "MySQL tools not found", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, "MySQL tools were not found in the selected folder:\n\n" + string.Join("\n", missing) + "\n\nUse Find folder to select the MySQL Server 8.4 or 8.0 bin directory.", "MySQL tools not found", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         if (fileChoice.Checked && !File.Exists(backupPath.Text.Trim()))
@@ -236,10 +239,10 @@ public partial class Form1 : Form
             return;
         }
 
-        logBox.Clear(); ResetStages(); progress.Value = 0; selectedFile.Text = demoChoice.Checked ? "Small demo dataset" : Path.GetFileName(backupPath.Text.Trim());
+        outputTail.Clear(); logBox.Clear(); ResetStages(); progress.Value = 0; selectedFile.Text = demoChoice.Checked ? "Small demo dataset" : Path.GetFileName(backupPath.Text.Trim());
         SetStatus("Starting…", Color.FromArgb(214, 154, 49)); SetRunning(true);
         var psi = new ProcessStartInfo("dotnet") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true, StandardOutputEncoding = new UTF8Encoding(false), StandardErrorEncoding = new UTF8Encoding(false), WorkingDirectory = Path.GetDirectoryName(project)! };
-        psi.ArgumentList.Add("run"); psi.ArgumentList.Add("--project"); psi.ArgumentList.Add(project); psi.ArgumentList.Add("--"); psi.ArgumentList.Add("--step");
+        psi.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "runner", "TV4.dll")); psi.ArgumentList.Add("--step");
         if (demoChoice.Checked) psi.ArgumentList.Add("--demo"); else { psi.ArgumentList.Add("--file"); psi.ArgumentList.Add(backupPath.Text.Trim()); }
         psi.ArgumentList.Add("--bin"); psi.ArgumentList.Add(bin);
         try
@@ -293,7 +296,7 @@ public partial class Form1 : Form
         {
             SetPending("continue"); promptLabel.Text = "Step is ready"; sendButton.Text = "Continue to next step"; responseBox.PlaceholderText = "No input needed";
         }
-        else if (tail.EndsWith("nhấn Enter để dừng.", StringComparison.Ordinal))
+        else if (tail.EndsWith("hoặc Enter để đóng: ", StringComparison.Ordinal) || tail.EndsWith("nhấn Enter để dừng.", StringComparison.Ordinal))
         {
             SetPending("optional"); promptLabel.Text = "Optional Workbench"; sendButton.Text = "Send response"; responseBox.PlaceholderText = "Type P to inspect, or leave blank"; responseBox.Focus();
         }
@@ -342,7 +345,7 @@ public partial class Form1 : Form
         startButton.Enabled = !running; demoChoice.Enabled = !running; fileChoice.Enabled = !running; backupPath.Enabled = !running && fileChoice.Checked; binPath.Enabled = !running;
     }
     private void SetStatus(string text, Color color) { statusLabel.Text = text; statusDot.ForeColor = color; }
-    private void SetIdleState() { SetStatus("Ready to configure", Color.FromArgb(156, 170, 169)); UpdateSourceControls(); }
+    private void SetIdleState() { backupPath.Text = Path.Combine(AppContext.BaseDirectory, "uni_full_200.sql"); fileChoice.Checked = true; SetStatus("Ready to configure", Color.FromArgb(156, 170, 169)); UpdateSourceControls(); }
     private void ResetStages()
     {
         for (int i = 0; i < stageLabels.Length; i++) { stageLabels[i].Text = $"○   {i + 1:00}   {StageName(i)}"; stageLabels[i].ForeColor = Color.FromArgb(170, 190, 189); stageLabels[i].Font = new Font("Segoe UI", 8.4F); }
